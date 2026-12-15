@@ -232,7 +232,7 @@ fun QaBankScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         GuideQuestionCard(
                             question = entry.question,
-                            accentColor = entry.activity.subject.accentColor,
+                            accentColor = entry.activity.subject.adaptiveAccent(),
                             isExpanded = isExpanded,
                             isMastered = isMastered,
                             onToggleExpand = { expandedMap[entry.question.id] = !isExpanded },

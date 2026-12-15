@@ -1,21 +1,30 @@
 package com.example.model
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.example.ui.theme.MathTerracotta
+import com.example.ui.theme.MathTerracottaLuminous
 import com.example.ui.theme.MathTerracottaSoft
 import com.example.ui.theme.ScienceCobalt
+import com.example.ui.theme.ScienceCobaltLuminous
 import com.example.ui.theme.ScienceCobaltSoft
 import com.example.ui.theme.TechEmerald
+import com.example.ui.theme.TechEmeraldLuminous
 import com.example.ui.theme.TechEmeraldSoft
 
 enum class SubjectCategory(
     val arabicName: String,
     val accentColor: Color,
+    val luminousColor: Color,
     val softColor: Color
 ) {
-    SCIENCE("العلوم", ScienceCobalt, ScienceCobaltSoft),
-    TECHNOLOGY("التكنولوجيا", TechEmerald, TechEmeraldSoft),
-    MATHEMATICS("الرياضيات", MathTerracotta, MathTerracottaSoft)
+    SCIENCE("العلوم", ScienceCobalt, ScienceCobaltLuminous, ScienceCobaltSoft),
+    TECHNOLOGY("التكنولوجيا", TechEmerald, TechEmeraldLuminous, TechEmeraldSoft),
+    MATHEMATICS("الرياضيات", MathTerracotta, MathTerracottaLuminous, MathTerracottaSoft);
+
+    @Composable
+    fun adaptiveAccent(): Color = if (isSystemInDarkTheme()) luminousColor else accentColor
 }
 
 enum class LabType {

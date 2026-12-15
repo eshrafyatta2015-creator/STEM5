@@ -82,7 +82,8 @@ fun ActivityStudioScreen(
         return
     }
 
-    val accent = activity.subject.accentColor
+    val headerBg = activity.subject.accentColor
+    val accent = activity.subject.adaptiveAccent()
     val isCompleted = progress.completedActivities.contains(activity.id)
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -93,7 +94,7 @@ fun ActivityStudioScreen(
     ) {
         // Activity Studio Header
         Surface(
-            color = accent,
+            color = headerBg,
             contentColor = Color.White,
             shadowElevation = 4.dp
         ) {
@@ -251,7 +252,7 @@ private fun ActivityQuestionsTab(
     masteredIds: Set<String>,
     onToggleMastered: (String) -> Unit
 ) {
-    val accent = activity.subject.accentColor
+    val accent = activity.subject.adaptiveAccent()
     val expandedMap = remember(activity.id) { mutableStateMapOf<String, Boolean>() }
     var showAll by remember(activity.id) { mutableStateOf(false) }
 
@@ -407,7 +408,7 @@ private fun ActivityPlanTab(
     activity: StemActivity,
     onOpenPageInBook: (Int) -> Unit
 ) {
-    val accent = activity.subject.accentColor
+    val accent = activity.subject.adaptiveAccent()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(14.dp),
@@ -461,13 +462,13 @@ private fun ActivityPlanTab(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = activity.subject.softColor.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.25f))
+                color = accent.copy(alpha = 0.11f),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.28f))
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(phase.phaseName, fontWeight = FontWeight.Bold, color = accent)
-                        Text(phase.duration, style = MaterialTheme.typography.labelSmall, color = SlateNavy)
+                        Text(phase.duration, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(phase.summary, style = MaterialTheme.typography.bodyMedium)

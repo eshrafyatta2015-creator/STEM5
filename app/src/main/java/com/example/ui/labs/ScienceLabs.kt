@@ -1,8 +1,6 @@
 package com.example.ui.labs
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -28,14 +26,13 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -61,11 +59,18 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.GoldenAmberBright
+import com.example.ui.theme.LabCyan
+import com.example.ui.theme.LabError
+import com.example.ui.theme.LabPurple
+import com.example.ui.theme.LabSuccess
+import com.example.ui.theme.LabWarning
+import com.example.ui.theme.SlateNavy
+import com.example.ui.theme.SlateNavyLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
@@ -82,22 +87,22 @@ private data class WaterCup(
 )
 
 private enum class FilterLayer(val label: String, val color: Color, val largeBlock: Int, val fineBlock: Int, val speedPenalty: Int) {
-    LARGE_GRAVEL("حصى كبير", Color(0xFF8D857B), 30, 5, 2),
-    SMALL_GRAVEL("حصى صغير", Color(0xFFA89F91), 22, 14, 4),
-    SAND("رمل البناء", Color(0xFFD9B675), 10, 32, 8),
-    ACTIVATED_CARBON("فحم نشط", Color(0xFF333942), 6, 26, 7),
-    COTTON("قطن طبي", Color(0xFFF3F4F6), 5, 24, 9),
-    TULLE("قماش التل", Color(0xFFB3D4FC), 16, 10, 3)
+    LARGE_GRAVEL("حصى كبير", Color(0xFF7B746C), 30, 5, 2),
+    SMALL_GRAVEL("حصى صغير", Color(0xFF9F9689), 22, 14, 4),
+    SAND("رمل البناء", Color(0xFFD8AE64), 10, 32, 8),
+    ACTIVATED_CARBON("فحم نشط", Color(0xFF28313B), 6, 26, 7),
+    COTTON("قطن طبي", Color(0xFFE7EDF4), 5, 24, 9),
+    TULLE("قماش التل", Color(0xFF8CC4F8), 16, 10, 3)
 }
 
 @Composable
-fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
+fun WaterPurificationLab(accent: Color, buttonAccent: Color, onComplete: () -> Unit) {
     val cups = remember {
         listOf(
-            WaterCup(1, "ماء حنفية", 185, Color(0xFFAEDBF5), "نسبة أملاح طبيعية متوسطة"),
-            WaterCup(2, "ماء + ملح", 3450, Color(0xFFD2ECF9), "يبدو صافياً لكنه مشبع بالأملاح الذائبة!"),
-            WaterCup(3, "ماء عكر بالتراب", 240, Color(0xFF9C7B52), "شوائب عالقة مرئية + معادن قليلة من التربة"),
-            WaterCup(4, "ماء معدني", 92, Color(0xFFDFF4FF), "أنقى العيّنات وأقلها أملاحاً ذائبة")
+            WaterCup(1, "ماء حنفية", 185, Color(0xFF56CCF2), "نسبة أملاح طبيعية متوسطة"),
+            WaterCup(2, "ماء + ملح", 3450, Color(0xFF8BE0FA), "يبدو صافياً لكنه مشبع بالأملاح الذائبة!"),
+            WaterCup(3, "ماء عكر بالتراب", 240, Color(0xFFA67C52), "شوائب عالقة مرئية + معادن قليلة من التربة"),
+            WaterCup(4, "ماء معدني", 92, Color(0xFFB8ECFF), "أنقى العيّنات وأقلها أملاحاً ذائبة")
         )
     }
     var selectedCup by remember { mutableStateOf<WaterCup?>(null) }
@@ -152,8 +157,8 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                             }
                             .testTag("tds_cup_${cup.id}"),
                         shape = RoundedCornerShape(14.dp),
-                        color = if (active) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(if (active) 2.dp else 1.dp, if (active) accent else MaterialTheme.colorScheme.outline)
+                        color = if (active) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                        border = BorderStroke(if (active) 2.dp else 1.dp, if (active) accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
                     ) {
                         Column(
                             modifier = Modifier.padding(8.dp),
@@ -167,7 +172,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                                     cornerRadius = CornerRadius(8f, 8f)
                                 )
                                 drawRoundRect(
-                                    color = Color(0xFF455A64),
+                                    color = SlateNavyLight,
                                     size = Size(size.width, size.height),
                                     cornerRadius = CornerRadius(8f, 8f),
                                     style = Stroke(width = 3f)
@@ -185,6 +190,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             selectedCup?.let { cup ->
+                val isHighSalt = cup.tdsPpm > 1000
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -192,13 +198,17 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                     MetricPill("قراءة جهاز SDT", "${cup.tdsPpm} ppm", accent, Modifier.weight(1f))
                     MetricPill(
                         "التصنيف",
-                        if (cup.tdsPpm > 1000) "أملاح عالية" else if (cup.id == 3) "عكر مرئياً" else "منخفضة",
-                        if (cup.tdsPpm > 1000) Color(0xFFC62828) else accent,
+                        if (isHighSalt) "أملاح عالية" else if (cup.id == 3) "عكر مرئياً" else "منخفضة",
+                        if (isHighSalt) LabError else LabSuccess,
                         Modifier.weight(1f)
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                DiscoveryBanner("${cup.label}: ${cup.note}", accent)
+                DiscoveryBanner(
+                    text = "${cup.label}: ${cup.note}",
+                    accentColor = accent,
+                    tone = if (isHighSalt) BannerTone.WARNING else BannerTone.SUCCESS
+                )
             }
         }
 
@@ -213,7 +223,8 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                         .fillMaxWidth()
                         .padding(vertical = 3.dp),
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -222,10 +233,10 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Surface(
-                                modifier = Modifier.size(24.dp),
-                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.size(26.dp),
+                                shape = RoundedCornerShape(7.dp),
                                 color = layer.color,
-                                border = BorderStroke(1.dp, Color.Gray.copy(alpha = 0.4f))
+                                border = BorderStroke(1.2.dp, SlateNavyLight.copy(alpha = 0.5f))
                             ) {}
                             Text("طبقة ${index + 1}: ${layer.label}", fontWeight = FontWeight.SemiBold)
                         }
@@ -240,7 +251,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                                 },
                                 enabled = index > 0
                             ) {
-                                Icon(Icons.Rounded.ArrowUpward, contentDescription = "رفع الطبقة")
+                                Icon(Icons.Rounded.ArrowUpward, contentDescription = "رفع الطبقة", tint = if (index > 0) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
                             }
                             IconButton(
                                 onClick = {
@@ -252,7 +263,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                                 },
                                 enabled = index < selectedLayers.lastIndex
                             ) {
-                                Icon(Icons.Rounded.ArrowDownward, contentDescription = "خفض الطبقة")
+                                Icon(Icons.Rounded.ArrowDownward, contentDescription = "خفض الطبقة", tint = if (index < selectedLayers.lastIndex) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
                             }
                         }
                     }
@@ -269,48 +280,66 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                                 selectedLayers[selectedLayers.lastIndex] = candidate
                                 filterProgress = 0f
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
                         ) {
-                            Text("بدّل بـ ${candidate.label}", style = MaterialTheme.typography.labelSmall)
+                            Text("بدّل بـ ${candidate.label}", style = MaterialTheme.typography.labelSmall, color = accent)
                         }
                     }
                 }
             }
 
             Spacer(Modifier.height(12.dp))
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(145.dp)
-            ) {
-                val bottleW = size.width * 0.34f
-                val leftX = (size.width - bottleW) / 2f
-                val layerH = size.height * 0.16f
-                selectedLayers.forEachIndexed { idx, layer ->
+            LabCanvasStage(accentColor = accent) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(155.dp)
+                ) {
+                    val bottleW = size.width * 0.38f
+                    val leftX = (size.width - bottleW) / 2f
+                    val layerH = size.height * 0.16f
+                    selectedLayers.forEachIndexed { idx, layer ->
+                        val topY = 12f + idx * (layerH + 5f)
+                        drawRoundRect(
+                            color = layer.color,
+                            topLeft = Offset(leftX, topY),
+                            size = Size(bottleW, layerH),
+                            cornerRadius = CornerRadius(10f, 10f)
+                        )
+                        drawRoundRect(
+                            color = SlateNavy.copy(alpha = 0.35f),
+                            topLeft = Offset(leftX, topY),
+                            size = Size(bottleW, layerH),
+                            cornerRadius = CornerRadius(10f, 10f),
+                            style = Stroke(width = 1.6f)
+                        )
+                    }
+                    if (filterProgress > 0f) {
+                        val dropY = 12f + filterProgress * (size.height - 26f)
+                        val dropColor = if (clarityScore >= 85) LabCyan else LabWarning
+                        drawCircle(
+                            color = dropColor,
+                            radius = 11f,
+                            center = Offset(size.width / 2f, dropY)
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.7f),
+                            radius = 3.5f,
+                            center = Offset(size.width / 2f - 3f, dropY - 3f)
+                        )
+                    }
                     drawRoundRect(
-                        color = layer.color,
-                        topLeft = Offset(leftX, 12f + idx * (layerH + 4f)),
-                        size = Size(bottleW, layerH),
-                        cornerRadius = CornerRadius(10f, 10f)
+                        color = accent,
+                        topLeft = Offset(leftX - 5f, 8f),
+                        size = Size(bottleW + 10f, layerH * 4 + 26f),
+                        cornerRadius = CornerRadius(14f, 14f),
+                        style = Stroke(width = 3.5f)
                     )
                 }
-                if (filterProgress > 0f) {
-                    val dropY = 12f + filterProgress * (size.height - 28f)
-                    drawCircle(
-                        color = if (clarityScore >= 85) Color(0xFF4FC3F7) else Color(0xFFA1887F),
-                        radius = 10f,
-                        center = Offset(size.width / 2f, dropY)
-                    )
-                }
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(leftX - 4f, 8f),
-                    size = Size(bottleW + 8f, layerH * 4 + 24f),
-                    cornerRadius = CornerRadius(14f, 14f),
-                    style = Stroke(width = 4f)
-                )
             }
 
+            Spacer(Modifier.height(10.dp))
             Button(
                 onClick = {
                     if (!isFiltering) {
@@ -329,7 +358,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("run_water_filter_button"),
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
+                colors = ButtonDefaults.buttonColors(containerColor = buttonAccent)
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
@@ -339,14 +368,15 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
             if (filterProgress >= 1f) {
                 Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MetricPill("نقاء الماء المرشّح", "$clarityScore%", accent, Modifier.weight(1f))
+                    MetricPill("نقاء الماء المرشّح", "$clarityScore%", if (isOptimalOrder) LabSuccess else LabWarning, Modifier.weight(1f))
                     MetricPill("زمن الترشيح", "$flowTimeSec ث", accent, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(8.dp))
                 DiscoveryBanner(
-                    if (isOptimalOrder) "ترتيب ممتاز! الحصى يحجز الشوائب الكبيرة في الأعلى ثم الرمل والفحم والقطن تنقّي الجزيئات الدقيقة."
+                    text = if (isOptimalOrder) "ترتيب ممتاز! الحصى يحجز الشوائب الكبيرة في الأعلى ثم الرمل والفحم والقطن تنقّي الجزيئات الدقيقة."
                     else "ملاحظة هندسية: ضع الحصى الكبير في الأعلى والقطن/التل في الأسفل لمنع الانسداد السريع ورفع الصفاء!",
-                    accent
+                    accentColor = accent,
+                    tone = if (isOptimalOrder) BannerTone.SUCCESS else BannerTone.WARNING
                 )
             }
         }
@@ -357,7 +387,7 @@ fun WaterPurificationLab(accent: Color, onComplete: () -> Unit) {
 // 5/2/ع: رافعة تعمل بطاقة الرياح (Wind Crane Simulator)
 // ---------------------------------------------------------------------------
 @Composable
-fun WindCraneLab(accent: Color, onComplete: () -> Unit) {
+fun WindCraneLab(accent: Color, buttonAccent: Color, onComplete: () -> Unit) {
     var bladeCount by remember { mutableIntStateOf(4) }
     var bladeAngle by remember { mutableFloatStateOf(35f) }
     var windPower by remember { mutableFloatStateOf(70f) }
@@ -410,82 +440,96 @@ fun WindCraneLab(accent: Color, onComplete: () -> Unit) {
         subtitle = "اضبط مواصفات الشفرات وسرعة الرياح ثم شغّل المروحة لحساب زمن رفع الكوب:",
         accentColor = accent
     ) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(190.dp)
-        ) {
-            val hub = Offset(size.width * 0.34f, size.height * 0.42f)
-            // Tower base
-            drawLine(Color(0xFF5D4037), Offset(hub.x, hub.y), Offset(hub.x, size.height - 14f), strokeWidth = 10f)
-            drawRoundRect(
-                color = Color(0xFF795548),
-                topLeft = Offset(hub.x - 45f, size.height - 20f),
-                size = Size(90f, 14f),
-                cornerRadius = CornerRadius(6f, 6f)
-            )
-            // Axle to spool
-            val spoolX = size.width * 0.72f
-            drawLine(Color(0xFF455A64), hub, Offset(spoolX, hub.y), strokeWidth = 6f)
-            // String & Cup lifting 10 cm
-            val maxDrop = size.height - hub.y - 44f
-            val cupTop = hub.y + 18f + (1f - liftedCm / 10f) * maxDrop
-            drawLine(Color(0xFFD99B16), Offset(spoolX, hub.y), Offset(spoolX, cupTop), strokeWidth = 3f)
-            drawRoundRect(
-                color = accent,
-                topLeft = Offset(spoolX - 20f, cupTop),
-                size = Size(40f, 34f),
-                cornerRadius = CornerRadius(6f, 6f)
-            )
-            // Rotating blades
-            val currentDeg = if (isRunning) spinAngle else 18f
-            for (i in 0 until bladeCount) {
-                rotate(degrees = currentDeg + i * (360f / bladeCount), pivot = hub) {
-                    val path = Path().apply {
-                        moveTo(hub.x, hub.y)
-                        if (isTriangleBlade) {
-                            lineTo(hub.x - 14f, hub.y - 62f)
-                            lineTo(hub.x + 14f, hub.y - 62f)
-                        } else {
-                            lineTo(hub.x - 11f, hub.y - 60f)
-                            lineTo(hub.x + 11f, hub.y - 60f)
-                            lineTo(hub.x + 11f, hub.y - 14f)
+        LabCanvasStage(accentColor = accent) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(190.dp)
+            ) {
+                val hub = Offset(size.width * 0.34f, size.height * 0.42f)
+                // Tower base
+                drawLine(SlateNavy, Offset(hub.x, hub.y), Offset(hub.x, size.height - 14f), strokeWidth = 10f, cap = StrokeCap.Round)
+                drawRoundRect(
+                    color = SlateNavyLight,
+                    topLeft = Offset(hub.x - 45f, size.height - 20f),
+                    size = Size(90f, 14f),
+                    cornerRadius = CornerRadius(6f, 6f)
+                )
+                // Axle to spool
+                val spoolX = size.width * 0.72f
+                drawLine(SlateNavyLight, hub, Offset(spoolX, hub.y), strokeWidth = 6f, cap = StrokeCap.Round)
+                drawCircle(GoldenAmberBright, radius = 8f, center = Offset(spoolX, hub.y))
+                // String & Cup lifting 10 cm
+                val maxDrop = size.height - hub.y - 44f
+                val cupTop = hub.y + 18f + (1f - liftedCm / 10f) * maxDrop
+                drawLine(LabWarning, Offset(spoolX, hub.y), Offset(spoolX, cupTop), strokeWidth = 3.5f)
+                drawRoundRect(
+                    color = accent,
+                    topLeft = Offset(spoolX - 20f, cupTop),
+                    size = Size(40f, 34f),
+                    cornerRadius = CornerRadius(7f, 7f)
+                )
+                drawRoundRect(
+                    color = Color.White.copy(alpha = 0.65f),
+                    topLeft = Offset(spoolX - 20f, cupTop),
+                    size = Size(40f, 34f),
+                    cornerRadius = CornerRadius(7f, 7f),
+                    style = Stroke(width = 2f)
+                )
+                // Rotating blades
+                val currentDeg = if (isRunning) spinAngle else 18f
+                for (i in 0 until bladeCount) {
+                    rotate(degrees = currentDeg + i * (360f / bladeCount), pivot = hub) {
+                        val path = Path().apply {
+                            moveTo(hub.x, hub.y)
+                            if (isTriangleBlade) {
+                                lineTo(hub.x - 14f, hub.y - 62f)
+                                lineTo(hub.x + 14f, hub.y - 62f)
+                            } else {
+                                lineTo(hub.x - 11f, hub.y - 60f)
+                                lineTo(hub.x + 11f, hub.y - 60f)
+                                lineTo(hub.x + 11f, hub.y - 14f)
+                            }
+                            close()
                         }
-                        close()
+                        drawPath(path, brush = Brush.verticalGradient(listOf(LabCyan, accent)))
+                        drawPath(path, color = Color.White.copy(alpha = 0.65f), style = Stroke(width = 1.6f))
                     }
-                    drawPath(path, color = Color(0xFF42A5F5).copy(alpha = 0.85f))
                 }
+                drawCircle(SlateNavy, radius = 11f, center = hub)
+                drawCircle(GoldenAmberBright, radius = 4.5f, center = hub)
             }
-            drawCircle(Color(0xFF263746), radius = 10f, center = hub)
         }
 
+        Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricPill("الارتفاع المحقق", "${"%.1f".format(liftedCm)} / 10 سم", accent, Modifier.weight(1f))
             MetricPill("الزمن المسجل", "${"%.1f".format(elapsedSec)} ث", accent, Modifier.weight(1f))
-            MetricPill("كفاءة الشفرات", "${(efficiency * 100).roundToInt()}%", accent, Modifier.weight(1f))
+            MetricPill("كفاءة الشفرات", "${(efficiency * 100).roundToInt()}%", if (efficiency >= 0.7f) LabSuccess else LabWarning, Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(10.dp))
         Text("عدد الشفرات: $bladeCount", fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(2, 3, 4, 5, 6).forEach { count ->
-                FilterChip(
+                LabChip(
                     selected = bladeCount == count,
                     onClick = { bladeCount = count },
-                    label = { Text("$count") }
+                    accentColor = accent,
+                    label = { Text("$count", fontWeight = FontWeight.Bold) }
                 )
             }
         }
 
         Text("زاوية ميل الشفرة: ${bladeAngle.roundToInt()}° (المثالية ~38°)", fontWeight = FontWeight.SemiBold)
-        Slider(value = bladeAngle, onValueChange = { bladeAngle = it }, valueRange = 0f..75f)
+        LabSlider(value = bladeAngle, onValueChange = { bladeAngle = it }, accentColor = accent, valueRange = 0f..75f)
 
         Text("سرعة هبوب الرياح: ${windPower.roundToInt()}%", fontWeight = FontWeight.SemiBold)
-        Slider(value = windPower, onValueChange = { windPower = it }, valueRange = 20f..100f)
+        LabSlider(value = windPower, onValueChange = { windPower = it }, accentColor = accent, valueRange = 20f..100f)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = isTriangleBlade, onClick = { isTriangleBlade = true }, label = { Text("شفرة مثلثة") })
-            FilterChip(selected = !isTriangleBlade, onClick = { isTriangleBlade = false }, label = { Text("شفرة مستطيلة") })
+            LabChip(selected = isTriangleBlade, onClick = { isTriangleBlade = true }, accentColor = accent, label = { Text("شفرة مثلثة") })
+            LabChip(selected = !isTriangleBlade, onClick = { isTriangleBlade = false }, accentColor = accent, label = { Text("شفرة مستطيلة") })
         }
 
         Spacer(Modifier.height(8.dp))
@@ -494,7 +538,7 @@ fun WindCraneLab(accent: Color, onComplete: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("wind_crane_start_button"),
-            colors = ButtonDefaults.buttonColors(containerColor = accent)
+            colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) LabError else buttonAccent)
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null)
             Spacer(Modifier.size(8.dp))
@@ -507,7 +551,7 @@ fun WindCraneLab(accent: Color, onComplete: () -> Unit) {
 // 5/3/ع: رد الفعل: سرعة استجابة جهازي العصبي (Ruler Drop Reaction Game)
 // ---------------------------------------------------------------------------
 @Composable
-fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
+fun ReactionTimeLab(accent: Color, buttonAccent: Color, onComplete: () -> Unit) {
     var phase by remember { mutableStateOf("idle") } // idle, waiting, falling, result
     var dropStartMs by remember { mutableLongStateOf(0L) }
     var rulerPosCm by remember { mutableFloatStateOf(0f) }
@@ -523,7 +567,6 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
         } else if (phase == "falling") {
             while (phase == "falling") {
                 val dt = (System.currentTimeMillis() - dropStartMs) / 1000f
-                // d = 0.5 * g * t^2 in cm (g = 980 cm/s^2, slowed slightly for touch UX so 0-30cm takes ~0.35s)
                 val distCm = 0.5f * 520f * dt * dt
                 rulerPosCm = distCm.coerceAtMost(30f)
                 if (distCm >= 30f) {
@@ -558,41 +601,58 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text("وضع التشتيت (تحدي الضوضاء)", fontWeight = FontWeight.SemiBold)
-            Switch(checked = distractionMode, onCheckedChange = { distractionMode = it })
+            Switch(
+                checked = distractionMode,
+                onCheckedChange = { distractionMode = it },
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = accent)
+            )
         }
 
         if (distractionMode && phase == "waiting") {
-            Text(
+            DiscoveryBanner(
                 text = "انتبه! صوت تشتيت... هل تتوقع السقوط أم ستتأخر؟",
-                color = Color(0xFFD32F2F),
-                fontWeight = FontWeight.Bold
+                accentColor = accent,
+                tone = BannerTone.ERROR
             )
         }
 
         Spacer(Modifier.height(8.dp))
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(175.dp)
-        ) {
-            val rulerW = 64f
-            val rulerX = (size.width - rulerW) / 2f
-            val offsetY = (rulerPosCm / 30f) * (size.height * 0.45f)
-            drawRoundRect(
-                color = Color(0xFFFFD54F),
-                topLeft = Offset(rulerX, 8f + offsetY),
-                size = Size(rulerW, size.height * 0.52f),
-                cornerRadius = CornerRadius(8f, 8f)
-            )
-            for (tick in 0..6) {
-                val y = 14f + offsetY + tick * (size.height * 0.5f / 6f)
-                drawLine(Color(0xFF4E342E), Offset(rulerX, y), Offset(rulerX + 22f, y), strokeWidth = 3f)
+        LabCanvasStage(accentColor = accent) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(175.dp)
+            ) {
+                val rulerW = 68f
+                val rulerX = (size.width - rulerW) / 2f
+                val offsetY = (rulerPosCm / 30f) * (size.height * 0.45f)
+                drawRoundRect(
+                    color = GoldenAmberBright,
+                    topLeft = Offset(rulerX, 8f + offsetY),
+                    size = Size(rulerW, size.height * 0.52f),
+                    cornerRadius = CornerRadius(8f, 8f)
+                )
+                drawRoundRect(
+                    color = SlateNavy,
+                    topLeft = Offset(rulerX, 8f + offsetY),
+                    size = Size(rulerW, size.height * 0.52f),
+                    cornerRadius = CornerRadius(8f, 8f),
+                    style = Stroke(width = 2.5f)
+                )
+                for (tick in 0..6) {
+                    val y = 14f + offsetY + tick * (size.height * 0.5f / 6f)
+                    drawLine(SlateNavy, Offset(rulerX, y), Offset(rulerX + 24f, y), strokeWidth = 3f)
+                }
+                // Catch zone hand line
+                val handY = size.height * 0.75f
+                val zoneColor = if (phase == "falling") LabSuccess else accent
+                drawLine(zoneColor, Offset(rulerX - 58f, handY), Offset(rulerX + rulerW + 58f, handY), strokeWidth = 5.5f, cap = StrokeCap.Round)
+                drawCircle(zoneColor, radius = 7f, center = Offset(rulerX - 58f, handY))
+                drawCircle(zoneColor, radius = 7f, center = Offset(rulerX + rulerW + 58f, handY))
             }
-            // Catch zone hand line
-            val handY = size.height * 0.72f
-            drawLine(accent, Offset(rulerX - 50f, handY), Offset(rulerX + rulerW + 50f, handY), strokeWidth = 5f)
         }
 
+        Spacer(Modifier.height(10.dp))
         Button(
             onClick = {
                 when (phase) {
@@ -601,7 +661,6 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
                         phase = "waiting"
                     }
                     "waiting" -> {
-                        // Tapped too early!
                         phase = "idle"
                     }
                     "falling" -> {
@@ -619,9 +678,9 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
                 .testTag("reaction_catch_button"),
             colors = ButtonDefaults.buttonColors(
                 containerColor = when (phase) {
-                    "falling" -> Color(0xFF2E7D32)
-                    "waiting" -> Color(0xFFE65100)
-                    else -> accent
+                    "falling" -> LabSuccess
+                    "waiting" -> LabWarning
+                    else -> buttonAccent
                 }
             )
         ) {
@@ -643,7 +702,12 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
         }
         if (trials.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            DiscoveryBanner("تصنيف الجدول الصفي: $category", accent)
+            DiscoveryBanner(
+                text = "تصنيف الجدول الصفي: $category",
+                accentColor = accent,
+                tone = if (averageCm <= 19f) BannerTone.SUCCESS else BannerTone.ACCENT
+            )
+            Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = { trials.clear(); phase = "idle"; rulerPosCm = 0f }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.Refresh, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
@@ -657,7 +721,7 @@ fun ReactionTimeLab(accent: Color, onComplete: () -> Unit) {
 // 5/4/ع: حركة أصابع اليد (Robotic Hand & Tendons Simulator)
 // ---------------------------------------------------------------------------
 @Composable
-fun HandTendonsLab(accent: Color, onComplete: () -> Unit) {
+fun HandTendonsLab(accent: Color, buttonAccent: Color, onComplete: () -> Unit) {
     val fingerNames = remember { listOf("الإبهام (2 سلامية)", "السبابة (3)", "الوسطى (3)", "البنصر (3)", "الخنصر (3)") }
     val fingerPull = remember { mutableStateListOf(0.2f, 0.2f, 0.2f, 0.2f, 0.2f) }
     val cutTendon = remember { mutableStateListOf(false, false, false, false, false) }
@@ -667,65 +731,73 @@ fun HandTendonsLab(accent: Color, onComplete: () -> Unit) {
         subtitle = "اسحب خيوط الأوتار لتحريك كل إصبع، أو جرّب قطع أحد الأوتار كما في تحدي التأمل:",
         accentColor = accent
     ) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(210.dp)
-        ) {
-            val palmCenter = Offset(size.width * 0.5f, size.height * 0.78f)
-            // Palm base
-            drawRoundRect(
-                color = Color(0xFFFFDFC4),
-                topLeft = Offset(palmCenter.x - 95f, palmCenter.y - 55f),
-                size = Size(190f, 95f),
-                cornerRadius = CornerRadius(24f, 24f)
-            )
-            // 5 metacarpals + tendons
-            val fingerOffsets = listOf(-85f, -45f, -5f, 35f, 72f)
-            val fingerLengths = listOf(58f, 82f, 94f, 86f, 68f)
-
-            fingerOffsets.forEachIndexed { idx, xOff ->
-                val pull = if (cutTendon[idx]) 0f else fingerPull[idx]
-                val base = Offset(palmCenter.x + xOff, palmCenter.y - 45f)
-                val segments = if (idx == 0) 2 else 3
-                var cur = base
-                var angleDeg = if (idx == 0) -35f else -90f
-                val bendSign = if (idx == 0) 1f else 1f
-                val segLen = fingerLengths[idx] / segments
-
-                for (s in 0 until segments) {
-                    angleDeg += bendSign * pull * 34f
-                    val rad = angleDeg * PI.toFloat() / 180f
-                    val next = Offset(cur.x + cos(rad) * segLen, cur.y + sin(rad) * segLen)
-                    drawLine(
-                        color = Color(0xFF3E2723),
-                        start = cur,
-                        end = next,
-                        strokeWidth = 14f,
-                        cap = StrokeCap.Round
-                    )
-                    // Phalanx straw highlight
-                    drawLine(
-                        color = Color(0xFFECEFF1),
-                        start = cur,
-                        end = next,
-                        strokeWidth = 7f,
-                        cap = StrokeCap.Round
-                    )
-                    // Joint dot
-                    drawCircle(color = accent, radius = 5f, center = cur)
-                    cur = next
-                }
-                // Tendon string down to wrist
-                drawLine(
-                    color = if (cutTendon[idx]) Color.Red else Color(0xFFD99B16),
-                    start = base,
-                    end = Offset(palmCenter.x + xOff * 0.45f, size.height - 6f),
-                    strokeWidth = if (cutTendon[idx]) 2f else 4f
+        LabCanvasStage(accentColor = accent) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(210.dp)
+            ) {
+                val palmCenter = Offset(size.width * 0.5f, size.height * 0.78f)
+                // Palm base (distinct cardboard model tone with crisp stroke)
+                drawRoundRect(
+                    color = Color(0xFFF3D5B5),
+                    topLeft = Offset(palmCenter.x - 95f, palmCenter.y - 55f),
+                    size = Size(190f, 95f),
+                    cornerRadius = CornerRadius(24f, 24f)
                 )
+                drawRoundRect(
+                    color = SlateNavy,
+                    topLeft = Offset(palmCenter.x - 95f, palmCenter.y - 55f),
+                    size = Size(190f, 95f),
+                    cornerRadius = CornerRadius(24f, 24f),
+                    style = Stroke(width = 2.5f)
+                )
+                // 5 metacarpals + tendons
+                val fingerOffsets = listOf(-85f, -45f, -5f, 35f, 72f)
+                val fingerLengths = listOf(58f, 82f, 94f, 86f, 68f)
+
+                fingerOffsets.forEachIndexed { idx, xOff ->
+                    val pull = if (cutTendon[idx]) 0f else fingerPull[idx]
+                    val base = Offset(palmCenter.x + xOff, palmCenter.y - 45f)
+                    val segments = if (idx == 0) 2 else 3
+                    var cur = base
+                    var angleDeg = if (idx == 0) -35f else -90f
+                    val segLen = fingerLengths[idx] / segments
+
+                    for (s in 0 until segments) {
+                        angleDeg += pull * 34f
+                        val rad = angleDeg * PI.toFloat() / 180f
+                        val next = Offset(cur.x + cos(rad) * segLen, cur.y + sin(rad) * segLen)
+                        drawLine(
+                            color = SlateNavy,
+                            start = cur,
+                            end = next,
+                            strokeWidth = 15f,
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = Color(0xFFE3ECF5),
+                            start = cur,
+                            end = next,
+                            strokeWidth = 8f,
+                            cap = StrokeCap.Round
+                        )
+                        drawCircle(color = accent, radius = 5.5f, center = cur)
+                        cur = next
+                    }
+                    // Tendon string down to wrist
+                    drawLine(
+                        color = if (cutTendon[idx]) LabError else LabWarning,
+                        start = base,
+                        end = Offset(palmCenter.x + xOff * 0.45f, size.height - 6f),
+                        strokeWidth = if (cutTendon[idx]) 2.5f else 4.5f,
+                        cap = StrokeCap.Round
+                    )
+                }
             }
         }
 
+        Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
@@ -733,7 +805,7 @@ fun HandTendonsLab(accent: Color, onComplete: () -> Unit) {
                     onComplete()
                 },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
+                colors = ButtonDefaults.buttonColors(containerColor = buttonAccent)
             ) { Text("سحب جميع الخيوط") }
             OutlinedButton(
                 onClick = {
@@ -753,23 +825,25 @@ fun HandTendonsLab(accent: Color, onComplete: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(name, modifier = Modifier.weight(1.3f), style = MaterialTheme.typography.bodyMedium)
-                Slider(
+                LabSlider(
                     value = fingerPull[idx],
                     onValueChange = {
                         fingerPull[idx] = it
                         onComplete()
                     },
+                    accentColor = accent,
                     enabled = !cutTendon[idx],
                     modifier = Modifier.weight(1.8f)
                 )
-                FilterChip(
+                LabChip(
                     selected = cutTendon[idx],
                     onClick = { cutTendon[idx] = !cutTendon[idx] },
+                    accentColor = LabError,
                     label = { Text(if (cutTendon[idx]) "مقطوع" else "قطع الوتر", style = MaterialTheme.typography.labelSmall) }
                 )
             }
         }
-        DiscoveryBanner("المجموع التشريحي للنموذج: 14 سلامية في الأصابع + 5 عظام في راحة الكف = 19 عظمة.", accent)
+        DiscoveryBanner("المجموع التشريحي للنموذج: 14 سلامية في الأصابع + 5 عظام في راحة الكف = 19 عظمة.", accent, BannerTone.SUCCESS)
     }
 }
 
@@ -777,10 +851,10 @@ fun HandTendonsLab(accent: Color, onComplete: () -> Unit) {
 // 5/5/ع: البالون الذي يولد الكهرباء (Static Electricity 4-Station Lab)
 // ---------------------------------------------------------------------------
 @Composable
-fun StaticBalloonLab(accent: Color, onComplete: () -> Unit) {
-    var material by remember { mutableStateOf("صوف") } // صوف، شعر، قطن
+fun StaticBalloonLab(accent: Color, @Suppress("UNUSED_PARAMETER") buttonAccent: Color, onComplete: () -> Unit) {
+    var material by remember { mutableStateOf("صوف") }
     var rubCount by remember { mutableIntStateOf(5) }
-    var station by remember { mutableIntStateOf(1) } // 1: كرة ورق، 2: علبة، 3: فراشة، 4: قصاصات
+    var station by remember { mutableIntStateOf(1) }
     var touchedOnce by remember { mutableStateOf(false) }
 
     val materialStrength = when (material) {
@@ -799,17 +873,19 @@ fun StaticBalloonLab(accent: Color, onComplete: () -> Unit) {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("صوف", "شعر", "قطن").forEach { mat ->
-                FilterChip(
+                LabChip(
                     selected = material == mat,
                     onClick = { material = mat; touchedOnce = false; onComplete() },
+                    accentColor = accent,
                     label = { Text(mat) }
                 )
             }
         }
         Text("عدد مرات الدلك: $rubCount مرات", fontWeight = FontWeight.SemiBold)
-        Slider(
+        LabSlider(
             value = rubCount.toFloat(),
             onValueChange = { rubCount = it.roundToInt(); touchedOnce = false; onComplete() },
+            accentColor = accent,
             valueRange = 1f..12f,
             steps = 10
         )
@@ -817,66 +893,87 @@ fun StaticBalloonLab(accent: Color, onComplete: () -> Unit) {
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(1 to "1. الكرة الورقية", 2 to "2. دحرجة العلبة", 3 to "3. الفراشة", 4 to "4. قصاصات الورق").forEach { (id, label) ->
-                FilterChip(
+                LabChip(
                     selected = station == id,
                     onClick = { station = id; onComplete() },
+                    accentColor = accent,
                     label = { Text(label, style = MaterialTheme.typography.labelSmall) }
                 )
             }
         }
 
         Spacer(Modifier.height(8.dp))
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(155.dp)
-        ) {
-            val balloonCenter = Offset(size.width * 0.3f, size.height * 0.5f)
-            drawOval(
-                color = Color(0xFFE53935),
-                topLeft = Offset(balloonCenter.x - 46f, balloonCenter.y - 54f),
-                size = Size(92f, 108f)
-            )
-            // Negative charge dots on balloon
-            val electronCount = (chargeLevel * 8).roundToInt().coerceAtLeast(2)
-            for (i in 0 until electronCount) {
-                val angle = i * (2 * PI / electronCount)
-                val cx = balloonCenter.x + cos(angle).toFloat() * 24f
-                val cy = balloonCenter.y + sin(angle).toFloat() * 28f
-                drawCircle(Color.Yellow, radius = 5f, center = Offset(cx, cy))
-            }
+        LabCanvasStage(accentColor = accent) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(155.dp)
+            ) {
+                val balloonCenter = Offset(size.width * 0.3f, size.height * 0.5f)
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFFFF6B5B), LabError),
+                        center = Offset(balloonCenter.x - 14f, balloonCenter.y - 18f),
+                        radius = 85f
+                    ),
+                    topLeft = Offset(balloonCenter.x - 46f, balloonCenter.y - 54f),
+                    size = Size(92f, 108f)
+                )
+                drawOval(
+                    color = SlateNavy.copy(alpha = 0.4f),
+                    topLeft = Offset(balloonCenter.x - 46f, balloonCenter.y - 54f),
+                    size = Size(92f, 108f),
+                    style = Stroke(width = 2.5f)
+                )
+                // Negative charge dots on balloon
+                val electronCount = (chargeLevel * 8).roundToInt().coerceAtLeast(2)
+                for (i in 0 until electronCount) {
+                    val angle = i * (2 * PI / electronCount)
+                    val cx = balloonCenter.x + cos(angle).toFloat() * 24f
+                    val cy = balloonCenter.y + sin(angle).toFloat() * 28f
+                    drawCircle(GoldenAmberBright, radius = 6f, center = Offset(cx, cy))
+                    drawCircle(SlateNavy, radius = 6f, center = Offset(cx, cy), style = Stroke(width = 1.5f))
+                }
 
-            // Target object
-            val targetX = when {
-                station == 1 && touchedOnce -> size.width * 0.85f // repulsion after contact!
-                else -> size.width * (0.76f - chargeLevel * 0.16f)
-            }
-            when (station) {
-                1 -> {
-                    drawLine(Color.Gray, Offset(targetX, 0f), Offset(targetX, size.height * 0.48f), strokeWidth = 3f)
-                    drawCircle(Color(0xFFECEFF1), radius = 18f, center = Offset(targetX, size.height * 0.52f))
+                // Target object
+                val targetX = when {
+                    station == 1 && touchedOnce -> size.width * 0.85f
+                    else -> size.width * (0.76f - chargeLevel * 0.16f)
                 }
-                2 -> {
-                    drawRoundRect(
-                        color = Color(0xFF90A4AE),
-                        topLeft = Offset(targetX - 28f, size.height * 0.58f),
-                        size = Size(56f, 44f),
-                        cornerRadius = CornerRadius(10f, 10f)
-                    )
-                }
-                3 -> {
-                    drawOval(Color(0xFFF48FB1), topLeft = Offset(targetX - 24f, size.height * 0.45f), size = Size(48f, 26f))
-                }
-                else -> {
-                    for (p in 0 until paperPieces.coerceAtMost(14)) {
-                        val px = targetX - 30f + (p % 5) * 14f
-                        val py = size.height * 0.72f - (p / 5) * 18f * chargeLevel
-                        drawRect(Color(0xFF42A5F5), topLeft = Offset(px, py), size = Size(10f, 10f))
+                when (station) {
+                    1 -> {
+                        drawLine(SlateNavyLight, Offset(targetX, 0f), Offset(targetX, size.height * 0.48f), strokeWidth = 3f)
+                        drawCircle(Color(0xFFF1F5F9), radius = 19f, center = Offset(targetX, size.height * 0.52f))
+                        drawCircle(SlateNavy, radius = 19f, center = Offset(targetX, size.height * 0.52f), style = Stroke(width = 2.5f))
+                    }
+                    2 -> {
+                        drawRoundRect(
+                            color = SlateNavyLight,
+                            topLeft = Offset(targetX - 28f, size.height * 0.58f),
+                            size = Size(56f, 44f),
+                            cornerRadius = CornerRadius(10f, 10f)
+                        )
+                    }
+                    3 -> {
+                        drawOval(LabPurple.copy(alpha = 0.85f), topLeft = Offset(targetX - 24f, size.height * 0.45f), size = Size(48f, 26f))
+                    }
+                    else -> {
+                        for (p in 0 until paperPieces.coerceAtMost(14)) {
+                            val px = targetX - 30f + (p % 5) * 14f
+                            val py = size.height * 0.72f - (p / 5) * 18f * chargeLevel
+                            drawRoundRect(
+                                color = if (p % 2 == 0) LabCyan else accent,
+                                topLeft = Offset(px, py),
+                                size = Size(11f, 11f),
+                                cornerRadius = CornerRadius(2f, 2f)
+                            )
+                        }
                     }
                 }
             }
         }
 
+        Spacer(Modifier.height(8.dp))
         if (station == 1 || station == 3) {
             OutlinedButton(
                 onClick = { touchedOnce = !touchedOnce; onComplete() },
@@ -898,12 +995,17 @@ fun StaticBalloonLab(accent: Color, onComplete: () -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
         DiscoveryBanner(
-            when {
+            text = when {
                 station == 1 && touchedOnce -> "بعد التلامس تنتقل شحنات سالبة للكرة الورقية فيصبح الجسمان سالبين ويتنافران!"
                 material == "قطن" -> "القطن يولّد شحنة أضعف بكثير من الصوف والشعر، لذا يقل التجاذب."
                 else -> "دلك البالون بال$material ينقل الإلكترونات السالبة إليه فيجذب الأجسام المتعادلة بالاستقطاب."
             },
-            accent
+            accentColor = accent,
+            tone = when {
+                material == "قطن" -> BannerTone.WARNING
+                station == 1 && touchedOnce -> BannerTone.ACCENT
+                else -> BannerTone.SUCCESS
+            }
         )
     }
 }

@@ -152,7 +152,8 @@ private fun ActivityHubCard(
     onOpenActivity: () -> Unit,
     onOpenBook: () -> Unit
 ) {
-    val accent = activity.subject.accentColor
+    val solidAccent = activity.subject.accentColor
+    val accent = activity.subject.adaptiveAccent()
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -173,7 +174,7 @@ private fun ActivityHubCard(
                 Surface(
                     modifier = Modifier.size(54.dp),
                     shape = CircleShape,
-                    color = accent,
+                    color = solidAccent,
                     border = BorderStroke(2.dp, GoldenAmberBright)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -193,7 +194,7 @@ private fun ActivityHubCard(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = activity.subject.softColor
+                            color = accent.copy(alpha = 0.14f)
                         ) {
                             Text(
                                 text = "${activity.subject.arabicName} • ${activity.code}",
@@ -242,7 +243,7 @@ private fun ActivityHubCard(
                     onClick = onOpenActivity,
                     modifier = Modifier.weight(1.4f),
                     shape = RoundedCornerShape(12.dp),
-                    color = accent
+                    color = solidAccent
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 9.dp, horizontal = 12.dp),

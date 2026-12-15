@@ -636,13 +636,14 @@ private fun BookTocBottomSheetContent(
 
         items(StemBookCatalog.allActivities) { act ->
             val done = completedActivities.contains(act.id)
+            val actAccent = act.subject.adaptiveAccent()
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onJumpToPage(act.startPage) },
                 shape = RoundedCornerShape(14.dp),
-                color = act.subject.softColor.copy(alpha = 0.6f),
-                border = BorderStroke(1.dp, act.subject.accentColor.copy(alpha = 0.25f))
+                color = actAccent.copy(alpha = 0.11f),
+                border = BorderStroke(1.dp, actAccent.copy(alpha = 0.28f))
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
@@ -665,7 +666,7 @@ private fun BookTocBottomSheetContent(
                         Text(
                             "${act.subject.arabicName} • ص ${act.startPage}-${act.endPage}" + if (done) " • مكتمل ✓" else "",
                             style = MaterialTheme.typography.labelSmall,
-                            color = act.subject.accentColor
+                            color = actAccent
                         )
                     }
                     Surface(
