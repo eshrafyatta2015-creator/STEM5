@@ -1,0 +1,6 @@
+{
+  "name": "دليل STEM",
+  "description": "الكتاب التفاعلي والتطبيقي لأنشطة STEM للصف الخامس مع تقليب الصفحات والمختبرات التفاعلية وإجابات أسئلة الدليل",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
